@@ -228,6 +228,7 @@ saveBudgetBtn.addEventListener("click", () => {
   );
   renderRemainingAmount();
   err();
+  renderStatistical();
 });
 
 // Hàm tính toán và hiển thị số dư
@@ -491,26 +492,28 @@ function err() {
   const monthlyCategories = getData("monthlyCategories");
   const selectedMonth = dateEl.value;
 
-  // 1. Tìm dữ liệu ngân sách của tháng được chọn
   const currentMonthData = monthlyCategories.find(
     (m) => m.userId === currentUserId && m.month === selectedMonth,
   );
 
-  if (!currentMonthData || !currentMonthData.categories) {
+  // Nếu không có dữ liệu hoặc không có danh mục, ẩn vùng lỗi và thoát
+  if (
+    !currentMonthData ||
+    !currentMonthData.categories ||
+    currentMonthData.categories.length === 0
+  ) {
+    errTransaction.style.display = "none";
     errTransaction.innerHTML = "";
     return;
   }
 
-  // 2. Lọc danh mục và tính toán chi tiêu
   const errorMessages = currentMonthData.categories
     .filter((catItem) => {
-      // Chỉ kiểm tra danh mục chưa bị xóa mềm
       return categoriesList.some(
         (c) => c.id === catItem.categoryId && c.status,
       );
     })
     .map((catItem) => {
-      // Tìm thông tin danh mục gốc
       const categoryInfo = categoriesList.find(
         (c) => c.id === catItem.categoryId,
       );
@@ -518,7 +521,6 @@ function err() {
         ? categoryInfo.name
         : "Danh mục không tên";
 
-      // Tính tổng tiền đã tiêu trong tháng này cho danh mục này
       const totalSpent = transactions
         .filter(
           (t) =>
@@ -528,18 +530,21 @@ function err() {
         )
         .reduce((sum, t) => sum + Number(t.total), 0);
 
-      // Nếu chi tiêu vượt quá ngân sách đã đặt
       if (totalSpent > catItem.budget) {
-        errTransaction.style.display = "block";
-        return `
-          Danh mục "${categoryName}" đã vượt giới hạn: ${formatCurrency(totalSpent)} / ${formatCurrency(catItem.budget)}
-        `;
+        return `<div>⚠️ Danh mục "${categoryName}" đã vượt giới hạn: ${formatCurrency(totalSpent)} / ${formatCurrency(catItem.budget)}</div>`;
       }
       return null;
     })
     .filter((item) => item !== null);
 
-  errTransaction.innerHTML = errorMessages.join("");
+  // Cập nhật trạng thái ẩn hiện dựa trên việc có lỗi hay không
+  if (errorMessages.length > 0) {
+    errTransaction.style.display = "block";
+    errTransaction.innerHTML = errorMessages.join("");
+  } else {
+    errTransaction.style.display = "none";
+    errTransaction.innerHTML = "";
+  }
 }
 
 // Gọi hàm ngay khi vừa tải trang để nhét dữ liệu lần đầu
@@ -643,6 +648,7 @@ if (formTransaction) {
     renderRemainingAmount();
     renderTransaction();
     renderCategory();
+    renderStatistical();
   });
 }
 const listTransactionEl = document.querySelector(".list-transaction");
@@ -769,6 +775,7 @@ listTransactionEl.addEventListener("click", (event) => {
       renderTransaction();
       renderCategory();
       renderRemainingAmount();
+      renderStatistical();
 
       confirm.style.display = "none";
       confirm.innerHTML = "";
@@ -821,3 +828,44 @@ sortHistory.addEventListener("change", (event) => {
   currentPage = 1;
   renderTransaction(transaction);
 });
+
+const statistical = document.querySelector("#tbody-content");
+
+const renderStatistical = () => {
+  const transactions = getData("transactions");
+  const monthlyCategories = getData("monthlyCategories");
+  const categories = getData("categories");
+
+  let listTransaction = transactions.filter((t) => t.userId === currentUserId);
+  const filterTransaction = [
+    ...new Set(listTransaction.map((t) => t.createDate)),
+  ];
+
+  const statisticalData = filterTransaction.map((month) => {
+    const total = listTransaction
+      .filter((t) => t.createDate === month)
+      .reduce((acc, t) => acc + t.total, 0);
+
+    const totalBudget = monthlyCategories.find((m) => m.month === month);
+    console.log(totalBudget);
+
+    return {
+      month,
+      total,
+      totalBudget,
+    };
+  });
+  statistical.innerHTML = statisticalData
+    .map((item) => {
+      return `
+      <tr>
+        <td>${item.month}</td>
+        <td>${item.total}</td>
+        <td>${item.totalBudget.totalBudget}</td>
+        <td>${item.total < item.totalBudget.totalBudget ? "✅ Đạt" : "Vượt"}</td>
+      </tr>
+    `;
+    })
+    .join("");
+};
+renderStatistical();
