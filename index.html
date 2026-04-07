@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Itim&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -11,10 +12,12 @@
     <title>Document</title>
 </head>
 <body>
+    <div id="toast-container"></div>
+    <!-- Header -->
     <header>
         <div id="header">
             <div class="title-header">
-                <span>📒 Tài Chính Cá Nhân K24_Rikkei</span>
+                <span>📒 Tài Chính Cá Nhân K25_Rikkei</span>
             </div>
             <div class="account" id="account">
                 <div class="menu">
@@ -33,12 +36,154 @@
                 </div>
             </div>
         </div>
+        <!-- confirm logout -->
+        <div class="confirm">
+            <!-- <div class="confirm-content">
+                <h3>Đăng xuất tài khoản?</h3>
+                <div class="confirm-btn">
+                    <button id="cancel">Hủy</button>
+                    <button id="confirm-logout">Đăng xuất</button>
+                </div>
+            </div> -->
+        </div>
     </header>
     <main>
+        <!-- Banner -->
         <div class="banner">
             <h2>🎯 Kiểm soát chi tiêu thông minh</h2>
             <span>Theo dõi ngân sách và thu chi hằng tháng dễ dàng</span>
         </div>
+
+        <!-- content -->
+        <div class="container">
+            <h1>
+                📊 Quản Lý Tài Chính Cá Nhân
+            </h1>
+            <!-- Month -->
+            <div class="content-itemt" id="month">
+                <label for="date">📅 Chọn tháng:</label>
+                <input type="month" id="date">
+            </div>
+
+            <!-- Budget -->
+            <div class="content-itemt" id="budget-section">
+                <label for="budget">💰 Ngân sách tháng:</label>
+                <input type="text" name="" id="budget" placeholder="VD: 5000000">
+                <button id="save-budget">Lưu</button>
+            </div>
+
+            <!-- Remaining Amount -->
+            <div class="content-itemt" id="price-section">
+                <span>Số tiền còn lại</span>
+                <p id="remaining-amount">0 VND</p>
+            </div>
+
+            <!-- Add Category -->
+            <div class="content-itemt" id="category-section">
+                <h2>💼 Quản lý danh mục (theo tháng)</h2>
+                <form id="form-category">
+                    <input type="text" name="" id="category-name" placeholder="Tên danh mục">
+                    <input type="text" name="" id="range-category" placeholder="Giới hạn (VND)">
+                    <button type="submit" id = "add-category">Thêm danh mục</button>
+                </form>
+                <div class="list-category">
+                    <!-- <div class="item-category">
+                        <p>Tiền phòng - Giới hạn: 2,000,000 VND</p>
+                        <div class="btn-category">
+                            <button class="edit-category">Sửa</button>
+                            <button class="delete-category">Xóa</button>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+
+            <!-- Add Transaction -->
+            <div class="content-itemt" id="transaction-section">
+                <form id="form-transaction">
+                    <input type="text" name="" id="transaction-price" placeholder="Số tiền">
+                    <select name="" id="option-transaction">
+                        <option value="tienchitieu">Tiền chi tiêu</option>
+                    </select>
+                    <input type="text" name="" id="transaction-note" placeholder="Ghi chú">
+                    <button type="submit">Thêm</button>
+                </form>
+            </div>
+
+            <!-- History Transaction -->
+            <div class="content-itemt" id="history-section">
+                <button class="heading">📋 Lịch sử giao dịch</button>
+                <form class="form-search-history">
+                    <div class="search-history">
+                        <input type="text" id="search-history" placeholder="Tìm nội dung">
+                        <img class="icon-history" src="./assets/icons/icon-history.svg" alt="">
+                    </div>
+                    <button type="submit"><img src="./assets/icons/icon-search.svg" alt=""></button>
+                    <select name="" id="sort-history">
+                        <option value="" selected>
+                            Sắp xếp theo giá
+                        </option>
+                        <option value="increase">
+                            Sắp xếp tăng dần
+                        </option>
+                        <option value="reduce">
+                            Sắp xếp giảm dần
+                        </option>
+                    </select>
+                </form>
+                <div class="list-transaction">
+                    
+                    <!-- <div class="item-transaction">
+                        <p>tiền xăng xe - đổ xăng 21/3: 100,000 VND</p>
+                        <div class="btn">
+                            <button class="delete-category">Xóa</button>
+                        </div>
+                    </div>-->
+                </div>
+
+                <!-- Phân trang -->
+                <div class="pagination">
+                    <button class="prev-page">Trước</button>
+                    <span class="page-numbers">1</span>
+                    <span class="page-numbers active">2</span>
+                    <span class="page-numbers">3</span>
+                    <button class="next-page">Sau</button> 
+                </div>
+            </div>
+
+            <!-- Error message -->
+            <div class="content-itemt" id="error">
+
+            </div>
+            <!-- Thống kê -->
+            <div class="content-itemt" id="statistical">
+                <h2>📆 Thống kê chi tiêu các tháng</h2>
+                <table id="table">
+                    <thead>
+                        <tr>
+                            <th>Tháng</th>
+                            <th>Chi Tiêu</th>
+                            <th>Ngân Sách</th>
+                            <th>Trạng Thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-03</td>
+                            <td>2,150,000 VND</td>
+                            <td>5,000,000 VND</td>
+                            <td>✅ Đạt</td>
+                        </tr>
+                        <tr>
+                            <td>2025-04</td>
+                            <td>3,100,000 VND</td>
+                            <td>3,000,000 VND</td>
+                            <td>Vượt</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
     </main>
     <footer>
         <div id="footer">

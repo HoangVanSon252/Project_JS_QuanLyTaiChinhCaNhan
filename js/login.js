@@ -1,3 +1,9 @@
+const currentUserString = localStorage.getItem("currentUser");
+
+if (currentUserString) {
+  window.location.replace("../index.html");
+}
+
 // --- 1. Mock Data ---
 const data = {
   users: [
@@ -17,11 +23,10 @@ const data = {
       password: "123456",
       phone: "0987654321",
       gender: false,
-      status: false,
+      status: true,
     },
   ],
 };
-
 // --- 2. Toast ---
 const toastContainer = document.getElementById("toast-container");
 
@@ -53,27 +58,23 @@ function createToast(type) {
   toastContainer.innerHTML = "";
 
   const toast = document.createElement("div");
-  toast.classList.add("toast-message");
+  toast.className = `toast-message ${type}`;
 
   const detail = toastDetails[type];
-  console.log(detail);
-
   const text = detail.text;
-  const color =
-    type === "success" ? "#10B981" : type === "error" ? "#EF4444" : "#F59E0B";
 
   toast.innerHTML = `
-    <div class="toast-message-content">
-      <i class="${detail.icon} toast-message-icon" style="color: ${color};"></i>
-      <div class="toast-message-text">
-        <div class="toast-message-title">${detail.title}</div>
-        <div class="toast-message-text">${text}</div>
-      </div>
+    <div class="toast-icon">
+      <i class="${detail.icon}"></i>
     </div>
-    <div class="toast-message-close" onclick="this.parentElement.remove()">
+    <div class="toast-content">
+      <div class="toast-title">${detail.title}</div>
+      <div class="toast-text">${text}</div>
+    </div>
+    <div class="toast-close" onclick="this.parentElement.remove()">
       <i class="fa-solid fa-xmark"></i>
     </div>
-    <div class="toast-message-progress" style="background-color: ${color}"></div>
+    <div class="toast-progress"></div>
   `;
 
   toastContainer.appendChild(toast);
@@ -88,6 +89,26 @@ function createToast(type) {
 
 // --- 4. Logic xử lý Đăng nhập ---
 const btnLogin = document.getElementById("btnLogin");
+const eye = document.getElementById("eye");
+const password = document.getElementById("password");
+
+eye.addEventListener("click", () => {
+  if (password.type === "password") {
+    password.type = "text";
+    eye.innerHTML = "<i class='fa-solid fa-eye-slash'></i>";
+  } else {
+    password.type = "password";
+    eye.innerHTML = "<i class='fa-solid fa-eye'></i>";
+  }
+});
+
+// Lấy danh sách users từ localStorage, nếu không có thì lấy mock data "data.users"
+let usersList = JSON.parse(localStorage.getItem("users"));
+if (!usersList || usersList.length === 0) {
+  usersList = data.users;
+  // Khởi tạo luôn localStorage để dùng cho lần sau
+  localStorage.setItem("users", JSON.stringify(usersList));
+}
 
 btnLogin.addEventListener("click", (e) => {
   e.preventDefault();
@@ -103,7 +124,7 @@ btnLogin.addEventListener("click", (e) => {
   }
 
   // Tìm tài khoản xem có khớp email và pass không
-  const foundUser = data.users.find(
+  const foundUser = usersList.find(
     (u) => u.email === user && u.password === pass,
   );
 
@@ -114,11 +135,13 @@ btnLogin.addEventListener("click", (e) => {
       return;
     }
 
-    // Đăng nhập đúng và không bị khóa -> Lưu vào LocalStorage
+    // Đăng nhập đúng và không bị khóa -> Lưu phiên đăng nhập vào LocalStorage
     const userData = {
+      id: foundUser.id,
       fullName: foundUser.fullName,
       status: foundUser.status,
     };
+    // xác nhận đã đăng ký
     localStorage.setItem("currentUser", JSON.stringify(userData));
     //gọi toast
     createToast("success");
@@ -130,5 +153,22 @@ btnLogin.addEventListener("click", (e) => {
     createToast("error");
     form.reset();
   }
+});
+
+// --- 5. Hiệu ứng mượt lúc chuyển trang ---
+document.querySelectorAll('.footer-form a').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = this.href;
+    const container = document.querySelector('.container');
+    
+    // Thêm animation zoomOut
+    container.style.animation = 'zoomOut 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards';
+    
+    // Đợi animation hoàn thành rồi mới chuyển trang
+    setTimeout(() => {
+        window.location.href = target;
+    }, 380);
+  });
 });
 //
